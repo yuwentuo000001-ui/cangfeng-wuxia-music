@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《藏锋》听风步 · 原创武侠民乐交响</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --border: #2a2f3a;
+      --text: #eceef2;
+      --muted: #98a2b3;
+      --accent: #d4a359;
+      --accent-dark: #1c160d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 40px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: 1px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+    audio { width: 100%; margin: 6px 0 12px; border-radius: 8px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #1f242e;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.active, .btn.primary {
+      background: var(--accent);
+      color: var(--accent-dark);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .jianpu {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      color: #f8e3be;
+      word-break: break-word;
+      margin-bottom: 6px;
+    }
+    .lyric { font-size: 13px; color: var(--muted); }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>《藏锋》· 听风步</h1>
+      <div class="sub">原创武侠民乐交响 · D 羽调式（1=F，6=D）· 132 BPM · 64 小节（约 1 分 59 秒）</div>
+
+      <audio id="audio" controls preload="metadata" src="./cangfeng_mobile.wav"></audio>
+
+      <div class="row" style="margin-bottom: 12px;">
+        <button id="qMobile" class="btn active" type="button">流畅版 (5.2MB · 推荐手机)</button>
+        <button id="qHQ" class="btn" type="button">立体声母带版 (21MB)</button>
+      </div>
+
+      <div class="label">
+        <span>段落快捷跳转</span>
+        <span id="barReadout">Bar 1 / 64</span>
+      </div>
+      <div id="secRow" class="row"></div>
+    </div>
+
+    <div class="card">
+      <div class="label">
+        <span id="secTitle">引子 · 夜伏</span>
+        <span id="phraseRange">Bar 1–4</span>
+      </div>
+      <div id="jp" class="jianpu">（低音弦乐铺底 · 琵琶暗夜十六分潜行律动）</div>
+      <div id="ly" class="lyric">【器乐引入】月落檐角，步踏无声</div>
+    </div>
+
+    <div class="card">
+      <div class="label"><span>文件下载与总谱</span></div>
+      <div class="row">
+        <a class="btn primary" href="./cangfeng.wav" download>下载立体声 WAV (21MB)</a>
+        <a class="btn" href="./cangfeng_mobile.wav" download>下载轻量化 WAV (5.2MB)</a>
+        <a class="btn" href="./cangfeng.mid" download>下载多轨 MIDI 工程</a>
+        <a class="btn" href="./score_and_lyrics.md">查看完整简谱与唱词</a>
+      </div>
+      <div class="meta">
+        配器：竹笛 · 二胡 · 琵琶 · 交响弦乐群 · 中国大鼓/堂鼓/梆子/铜钹（100% 原创旋律与编曲）
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const SPB = 60 / 132;
+  const audio = document.getElementById('audio');
+  const qMobile = document.getElementById('qMobile');
+  const qHQ = document.getElementById('qHQ');
+  const secRow = document.getElementById('secRow');
+  const barReadout = document.getElementById('barReadout');
+  const secTitle = document.getElementById('secTitle');
+  const phraseRange = document.getElementById('phraseRange');
+  const jp = document.getElementById('jp');
+  const ly = document.getElementById('ly');
+
+  const SECTIONS = [
+    { name: '引子 · 夜伏', startBar: 1, endBar: 8 },
+    { name: 'A · 窃步', startBar: 9, endBar: 24 },
+    { name: 'B · 暗悟', startBar: 25, endBar: 40 },
+    { name: '过门 · 蓄势', startBar: 41, endBar: 44 },
+    { name: 'C · 破境 (高潮)', startBar: 45, endBar: 60 },
+    { name: '尾声 · 藏锋', startBar: 61, endBar: 64 },
+  ];
+
+  const PHRASES = [
+    { a:1,  b:4,  jp:'（低音弦乐铺底 · 琵琶暗夜十六分潜行律动）', ly:'【器乐引入】月落檐角，步踏无声' },
+    { a:5,  b:8,  jp:'竹笛气声：6 - - - | 5 6 1 - | 2 . 1 6, 5, | 3, - - 0', ly:'【器乐引入】屏息凝神，静听风动' },
+    { a:9,  b:12, jp:'6 - 3 2 | 1 . 6, 5, 6, | 1 2 3 - | 2 1 6, - || 5, - 2 1 | 5, 6, 1 2 | 3 - 2 1 | 6, - - 0', ly:'借一缕月影翻过高墙，听檐下劲风暗藏锋芒' },
+    { a:13, b:16, jp:'1 - 5 3 | 2 . 1 2 3 | 5 - 3 2 | 1 2 3 - || 2 1 2 3 | 2 1 6, 5, | 3 - - - | 3 2 1 7,', ly:'步点青石轻如絮，一招一式记心上，暗自思量' },
+    { a:17, b:20, jp:'6 - 3 2 | 1 . 6, 5, 6, | 1 2 3 5 | 3 2 1 6, || 5, - 2 1 | 5, 6, 1 2 | 3 2 1 2 | 3 - - 0', ly:'身随影动不留行迹，眼观六路化虚为实' },
+    { a:21, b:24, jp:'4 - 3 2 | 1 6, 5, 6, | 5 - 3 2 | 1 2 3 5 || 3 2 1 2 | 3 2 1 7, | 6, - - - | 6, - 0 0', ly:'掌起微澜意先至，藏拙不露真本事' },
+    { a:25, b:28, jp:'（二胡主奏）3 - - 2 | 3 5 3 2 | 1 - - 6, | 5, 6, 1 2 || 4 - 3 2 | 1 6, 5, 6, | 3 - - - | 2 1 6, 5,', ly:'江湖路远，莫问师承何方；气沉丹田，静水深流自长' },
+    { a:29, b:32, jp:'2 - 1 2 | 3 5 6 5 | 3 - 2 1 | 6, 1 2 3 || 4 3 2 1 | 2 - 3 2 | 3 - - - | 3 - 0 0', ly:'千锤百炼在无声处，破茧之前且敛光' },
+    { a:33, b:36, jp:'（二胡高八度+竹笛应答）3 - - 2 | 3 5 6 5 | 1 - - 6, | 5, 6, 1 2 || 4 - 5 4 | 3 2 1 2 | 3 - - - | 3 5 3 2', ly:'融汇百家成一脉，吐纳天地入胸怀' },
+    { a:37, b:40, jp:'2 - 1 2 | 3 5 6 1\' | 6 - 5 3 | 2 1 2 3 || 4 3 2 1 | 2 3 5 3 | 3 - - - | 3 - - 0', ly:'灵台清明风云起，只待今朝破阵来' },
+    { a:41, b:44, jp:'（重音骤停 · 琵琶疾走 · 大鼓渐强滚奏 · 五声冲顶刮奏）', ly:'【器乐蓄势】风起云涌，蓄力待发！' },
+    { a:45, b:48, jp:'（竹笛二胡齐鸣）3 - 5 6 | 6 - 5 3 | 2 - 3 5 | 3 - 2 1 || 5 - 3 2 | 1 2 3 5 | 6 - 5 3 | 2 - - 0', ly:'一朝破境啸长风，千山万壑任纵横！拳风扫落满天霜，剑气惊鸿！' },
+    { a:49, b:52, jp:'6 - 1\' 6 | 5 3 2 1 | 2 - 3 2 | 1 6, 5, 6, || 4 - 3 2 | 5 - 3 2 | 6 - - - | 6 - 5 3', ly:'扶摇直上九万里，不负暗夜十年功！藏锋出鞘定乾坤，气贯长虹！' },
+    { a:53, b:56, jp:'3 - 5 6 | 1\' - 6 5 | 2 - 3 5 | 3 5 6 5 || 5 - 3 2 | 1 2 3 5 | 3 - 2 1 | 6, - - 0', ly:'行云流水自成章，刚柔并济不可挡！看我单骑闯江湖，豪情万丈！' },
+    { a:57, b:60, jp:'4 - 3 2 | 1 2 3 5 | 5 - 6 5 | 3 2 1 2 || 3 - 5 3 | 2 3 5 3 | 6 - - - | 6 - - 0', ly:'风云色变听我令，功成拂衣归苍茫！' },
+    { a:61, b:64, jp:'6 - 3 2 | 1 . 6, 5, 6, | （琵琶下行收招）6 5 3 2 1 6, | 6!（重击定音收势）', ly:'【收势余韵】事了拂衣去，深藏身与名。' },
+  ];
+
+  function switchSrc(src, btnOn, btnOff) {
+    const t = audio.currentTime || 0;
+    const playing = !audio.paused;
+    audio.src = src;
+    audio.load();
+    audio.addEventListener('loadedmetadata', () => {
+      audio.currentTime = Math.min(t, audio.duration || t);
+      if (playing) audio.play().catch(() => {});
+    }, { once: true });
+    btnOn.classList.add('active');
+    btnOff.classList.remove('active');
+  }
+  qMobile.onclick = () => switchSrc('./cangfeng_mobile.wav', qMobile, qHQ);
+  qHQ.onclick = () => switchSrc('./cangfeng.wav', qHQ, qMobile);
+
+  const secBtns = SECTIONS.map(s => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn';
+    b.textContent = s.name;
+    b.onclick = () => {
+      audio.currentTime = (s.startBar - 1) * 4 * SPB;
+      audio.play().catch(() => {});
+    };
+    secRow.appendChild(b);
+    return { s, b };
+  });
+
+  function update() {
+    const bar = Math.min(64, Math.floor((audio.currentTime || 0) / SPB / 4) + 1);
+    barReadout.textContent = `Bar ${bar} / 64`;
+    const curSec = SECTIONS.find(x => bar >= x.startBar && bar <= x.endBar) || SECTIONS[0];
+    secTitle.textContent = curSec.name;
+    secBtns.forEach(({ s, b }) => b.classList.toggle('active', s === curSec));
+    const ph = PHRASES.find(x => bar >= x.a && bar <= x.b) || PHRASES[0];
+    phraseRange.textContent = `Bar ${ph.a}–${ph.b}`;
+    jp.textContent = ph.jp;
+    ly.textContent = ph.ly;
+  }
+  audio.addEventListener('timeupdate', update);
+  update();
+})();
+</script>
+</body>
+</html>
